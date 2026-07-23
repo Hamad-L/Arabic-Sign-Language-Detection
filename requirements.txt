@@ -1,0 +1,66 @@
+# Arabic Sign Language – PyTorch requirements
+# Tested on:
+#   Python      3.11.6
+#   GPU         NVIDIA GeForce RTX 3060
+#   CUDA Driver 13.2
+#   OS          Windows 10
+#
+# =====================
+# SETUP & RUN GUIDE
+# =====================
+#
+# 1. FIRST TIME SETUP
+#    Open Command Prompt and run:
+#
+#       cd C:\SWE418-Project\Arabic-Sign-Language-PyTorch
+#       py -3.11 -m venv venv
+#       venv\Scripts\activate
+#       pip install -r requirements.txt
+#
+# 2. EVERY TIME YOU OPEN A NEW TERMINAL (important)
+#    You must activate the venv first:
+#
+#       cd C:\SWE418-Project\Arabic-Sign-Language-PyTorch
+#       venv\Scripts\activate
+#
+# 3. (IGNORE) TRAIN THE MODEL (only needs to be done once) --has been done 
+#
+#       python train.py --data_dir dataset --epochs 50
+#
+#    The best model is saved automatically to: models/arsl_cnn.pth
+#
+# 4. RUN THE WEBSITE
+#
+#       python app.py
+#
+#    Then open your browser and go to:
+#       http://localhost:5000            (on PC)
+#       http://<personal-local-ip>:5000     (on phone, same WiFi)
+#
+#    To find your local IP on pc run:
+#       ipconfig
+#    Look for IPv4 Address 
+#
+# 5. RUN DESKTOP DETECTION (no browser needed)
+#
+#       python hand_detection_tracking.py --model models/arsl_cnn.pth
+#
+# 6. STOP ANY RUNNING SCRIPT
+#    Press Ctrl+C in the terminal
+#
+# ─────────────────────────────────────────────────────────────
+# Install with:
+#   pip install -r requirements.txt
+
+--index-url https://download.pytorch.org/whl/cu121
+torch==2.3.1+cu121
+torchvision==0.18.1+cu121
+
+opencv-python==4.9.0.80
+mediapipe==0.10.14
+arabic-reshaper==3.0.0
+python-bidi==0.4.2
+numpy==1.26.4
+Pillow==10.3.0
+scikit-learn==1.4.2
+flask==3.0.3

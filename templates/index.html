@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام التعرف على لغة الإشارة العربية</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #07090e;
+    --surface:   #0f1219;
+    --border:    #1a1f2e;
+    --gold:      #c9a84c;
+    --gold-dim:  #6b5520;
+    --gold-glow: rgba(201,168,76,0.15);
+    --green:     #00dc82;
+    --green-dim: rgba(0,220,130,0.08);
+    --text:      #e8e3d8;
+    --muted:     #4a5168;
+    --danger:    #e05555;
+    --radius:    14px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(201,168,76,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.03) 1px, transparent 1px);
+    background-size: 52px 52px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 860px;
+    padding: 0 16px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* ── University Header Bar ── */
+  .uni-bar {
+    width: 100%;
+    background: linear-gradient(135deg, #0d1020 0%, #111827 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin-bottom: 8px;
+  }
+  .uni-logo {
+    height: 60px;
+    width: auto;
+    filter: brightness(1.1);
+    flex-shrink: 0;
+  }
+  .uni-text {
+    text-align: right;
+  }
+  .uni-text .uni-name {
+    font-family: 'Amiri', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1.3;
+  }
+  .uni-text .uni-sub {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* ── App Header ── */
+  header {
+    text-align: center;
+    padding: 4px 0 2px;
+  }
+  header h1 {
+    font-family: 'Amiri', serif;
+    font-size: clamp(1.5rem, 5vw, 2.4rem);
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.02em;
+    text-shadow: 0 0 50px rgba(201,168,76,0.25);
+  }
+  header p {
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin-top: 5px;
+    font-weight: 300;
+  }
+
+  /* ── Camera Card ── */
+  .camera-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    position: relative;
+    aspect-ratio: 4/3;
+    max-height: 420px;
+  }
+  .camera-card img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .live-pill {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(0,0,0,0.65);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 11px;
+    font-size: 0.7rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    backdrop-filter: blur(8px);
+  }
+  .live-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--danger);
+    animation: blink 1.4s ease-in-out infinite;
+  }
+  @keyframes blink {
+    0%,100% { opacity:1; transform:scale(1); }
+    50%      { opacity:0.3; transform:scale(0.75); }
+  }
+
+  .letter-overlay {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.88));
+    padding: 36px 20px 16px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 95px;
+  }
+  .letter-arabic-big {
+    font-family: 'Amiri', serif;
+    font-size: clamp(2.6rem, 9vw, 4.8rem);
+    color: var(--gold);
+    line-height: 1;
+    text-shadow: 0 0 30px rgba(201,168,76,0.5);
+    transition: all 0.2s ease;
+  }
+  .letter-info {
+    text-align: left;
+  }
+  .letter-info .name {
+    font-size: clamp(0.9rem, 2.5vw, 1.3rem);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+  .letter-info .conf-badge {
+    display: inline-block;
+    margin-top: 5px;
+    background: var(--green-dim);
+    border: 1px solid rgba(0,220,130,0.25);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 0.75rem;
+    color: var(--green);
+  }
+  .no-hand {
+    color: var(--muted);
+    font-size: 0.88rem;
+    width: 100%;
+    text-align: center;
+    padding-bottom: 4px;
+  }
+
+  /* ── Capture Button ── */
+  .capture-btn {
+    width: 100%;
+    padding: 17px;
+    border-radius: var(--radius);
+    border: 1.5px solid var(--gold-dim);
+    background: transparent;
+    color: var(--gold);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: all 0.16s ease;
+    position: relative;
+  }
+  .capture-btn:hover {
+    background: var(--gold-glow);
+    border-color: var(--gold);
+    box-shadow: 0 0 28px rgba(201,168,76,0.18);
+  }
+  .capture-btn:active, .capture-btn.flash {
+    background: rgba(201,168,76,0.22);
+    transform: scale(0.985);
+  }
+  .capture-btn .hint {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 300;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ── Word Builder ── */
+  .word-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .section-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+  }
+
+  .tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 58px;
+    align-items: center;
+    direction: rtl;
+  }
+  .tile {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    animation: pop 0.2s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .tile:hover { border-color: var(--danger); }
+  @keyframes pop {
+    from { transform:scale(0.4); opacity:0; }
+    to   { transform:scale(1);   opacity:1; }
+  }
+  .tile .t-ar {
+    font-family: 'Amiri', serif;
+    font-size: 1.5rem;
+    color: var(--gold);
+    line-height: 1.1;
+  }
+  .tile .t-en {
+    font-size: 0.58rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+  .tile-space {
+    background: transparent;
+    border: 1px dashed var(--border);
+    color: var(--muted);
+    font-size: 0.7rem;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .tiles-placeholder {
+    color: var(--muted);
+    font-size: 0.84rem;
+    font-style: italic;
+  }
+
+  .word-display {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-family: 'Amiri', serif;
+    font-size: clamp(1.5rem, 5.5vw, 2.2rem);
+    color: var(--text);
+    text-align: right;
+    min-height: 64px;
+    word-break: break-all;
+    letter-spacing: 0.04em;
+  }
+
+  .controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .ctrl-btn {
+    flex: 1;
+    min-width: 100px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .ctrl-btn:hover { border-color: var(--muted); background: var(--surface); }
+  .ctrl-btn.danger { color: var(--danger); }
+  .ctrl-btn.danger:hover { border-color: var(--danger); background: rgba(224,85,85,0.07); }
+  .ctrl-btn.space-btn { color: var(--green); }
+  .ctrl-btn.space-btn:hover { border-color: var(--green); background: var(--green-dim); }
+
+  /* ── Shortcuts ── */
+  .shortcuts {
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--muted);
+    direction: ltr;
+    padding-bottom: 8px;
+  }
+  .shortcuts kbd {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-family: monospace;
+    font-size: 0.72rem;
+  }
+
+  @media (max-width: 480px) {
+    .camera-card { max-height: 290px; }
+    .uni-text .uni-name { font-size: 0.95rem; }
+    .uni-logo { height: 48px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- University Header -->
+<div class="uni-bar">
+  <img class="uni-logo"
+       src="https://www.uhb.edu.sa/sites/default/files/2025-10/Logo%20Placeholder_2.png"
+       alt="شعار جامعة حفر الباطن"
+       onerror="this.style.display='none'">
+  <div class="uni-text">
+    <div class="uni-name">جامعة حفر الباطن</div>
+    <div class="uni-sub">University of Hafr Al-Batin &nbsp;·&nbsp; كلية علوم الحاسب والهندسة</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <header>
+    <h1>نظام التعرف على لغة الإشارة العربية</h1>
+    <p>Arabic Sign Language Recognition System — مدعوم بالذكاء الاصطناعي</p>
+  </header>
+
+  <!-- Camera feed -->
+  <div class="camera-card">
+    <img id="stream" src="/video_feed" alt="بث الكاميرا">
+    <div class="live-pill"><span class="live-dot"></span> مباشر</div>
+    <div class="letter-overlay" id="overlay">
+      <span class="no-hand" id="no-hand-msg">أظهر يدك أمام الكاميرا</span>
+    </div>
+  </div>
+
+  <!-- Capture button -->
+  <button class="capture-btn" id="captureBtn" onclick="captureLetter()">
+     أضف الحرف
+    <span class="hint">
+	اضغط Enter أو انقر هنا
+</span>
+  </button>
+
+  <!-- Word builder -->
+  <div class="word-section">
+
+    <div class="section-label">الحروف المختارة</div>
+    <div class="tiles" id="tiles">
+      <span class="tiles-placeholder" id="tiles-ph">ستظهر الحروف هنا بعد الاختيار…</span>
+    </div>
+
+    <div class="section-label">الكلمة المكوّنة</div>
+    <div class="word-display" id="wordDisplay">‏</div>
+
+    <div class="controls">
+      <button class="ctrl-btn space-btn" onclick="addSpace()">مسافة &nbsp;⎵</button>
+      <button class="ctrl-btn" onclick="deleteLast()">حذف الأخير &nbsp;⌫</button>
+      <button class="ctrl-btn danger" onclick="clearAll()">مسح الكل &nbsp;✕</button>
+    </div>
+
+  </div>
+
+  <div class="shortcuts" dir="ltr">
+    <kbd>Enter</kbd> إضافة حرف &nbsp;·&nbsp;
+    <kbd>Space</kbd> مسافة &nbsp;·&nbsp;
+    <kbd>Backspace</kbd> حذف &nbsp;·&nbsp;
+    <kbd>Esc</kbd> مسح الكل
+  </div>
+
+</div>
+
+<script>
+  let letters        = [];
+  let currentLetter  = null;
+
+  // ── Polling ──────────────────────────────────────────────────────────────
+  function startPolling() {
+    setInterval(async () => {
+      try {
+        const data = await fetch('/current_letter').then(r => r.json());
+        updateOverlay(data);
+      } catch (_) {}
+    }, 120);
+  }
+
+  function updateOverlay(data) {
+    const overlay = document.getElementById('overlay');
+    currentLetter = (data.label && data.hand) ? data : null;
+
+    if (data.hand && data.label) {
+      overlay.innerHTML = `
+        <div class="letter-arabic-big">${data.arabic || data.label}</div>
+        <div class="letter-info">
+          <div class="name">${data.label}</div>
+          <div class="conf-badge">${Math.round(data.conf * 100)}٪ ثقة</div>
+        </div>`;
+    } else {
+      overlay.innerHTML = `<span class="no-hand" id="no-hand-msg">أظهر يدك أمام الكاميرا</span>`;
+    }
+  }
+
+  // ── Capture ───────────────────────────────────────────────────────────────
+  function captureLetter() {
+    if (!currentLetter) return;
+    const btn = document.getElementById('captureBtn');
+    btn.classList.add('flash');
+    setTimeout(() => btn.classList.remove('flash'), 180);
+    letters.push({ arabic: currentLetter.arabic, english: currentLetter.label });
+    renderTiles();
+    renderWord();
+  }
+
+  function addSpace() {
+    letters.push({ arabic: '\u0020', english: 'space' });
+    renderTiles();
+    renderWord();
+  }
+
+  function deleteLast() {
+    letters.pop();
+    renderTiles();
+    renderWord();
+  }
+
+  function clearAll() {
+    letters = [];
+    renderTiles();
+    renderWord();
+  }
+
+  // ── Render ────────────────────────────────────────────────────────────────
+  function renderTiles() {
+    const c = document.getElementById('tiles');
+    if (!letters.length) {
+      c.innerHTML = '<span class="tiles-placeholder" id="tiles-ph">ستظهر الحروف هنا بعد الاختيار…</span>';
+      return;
+    }
+    c.innerHTML = letters.map((l, i) =>
+      l.english === 'space'
+        ? `<div class="tile-space" onclick="removeTile(${i})" title="مسافة">␣</div>`
+        : `<div class="tile" onclick="removeTile(${i})" title="انقر للحذف">
+             <span class="t-ar">${l.arabic}</span>
+             <span class="t-en">${l.english}</span>
+           </div>`
+    ).join('');
+  }
+
+  function removeTile(i) {
+    letters.splice(i, 1);
+    renderTiles();
+    renderWord();
+  }
+
+  function renderWord() {
+    const w = letters.map(l => l.arabic).join('');
+    document.getElementById('wordDisplay').textContent = w || '\u200F';
+  }
+
+  // ── Keyboard shortcuts ────────────────────────────────────────────────────
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter')     { e.preventDefault(); captureLetter(); }
+    if (e.key === ' ')         { e.preventDefault(); addSpace(); }
+    if (e.key === 'Backspace') { e.preventDefault(); deleteLast(); }
+    if (e.key === 'Escape')    { e.preventDefault(); clearAll(); }
+  });
+
+  startPolling();
+</script>
+</body>
+</html>
