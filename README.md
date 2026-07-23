@@ -31,7 +31,7 @@ This project was developed to help bridge the communication gap for the **deaf a
 
 ### 1. Clone the Repository
 ```bash
-git clone [https://github.com/your-username/ArSLDS-Arabic-Sign-Language-Detection.git](https://github.com/your-username/ArSLDS-Arabic-Sign-Language-Detection.git)
+git clone https://github.com/Hamad-L/Arabic-Sign-Language-Detection.git
 ```
 
 ### 2. Activate the Virtual Environment
