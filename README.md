@@ -37,7 +37,7 @@ This project was developed to help bridge the communication gap for the **deaf a
 FIRST TIME SETUP
 ### 1. Open Command Prompt and run:
 ```bash
- cd C:\Users\Windows 11\Desktop\Arabic-Sign-Language-Detection-main
+ cd Arabic-Sign-Language-Detection
 py -3.11 -m venv venv
 ```
 
@@ -46,20 +46,23 @@ If you are using a virtual environment, activate it with:
 ```bash
 venv\Scripts\activate
 ```
-
-### 3. TRAIN THE MODEL (only needs to be done once) --has been done
+### 3. Install Dependencies
+```bash
+pip install -r requirements.txt
+```
+### 4. TRAIN THE MODEL (only needs to be done once) --has been done
 The best model is saved automatically to: models/arsl_cnn.pth
 ```bash
 python train.py --data_dir dataset --epochs 50
 ```
 
-### 4. Run the Flask Server
+### 5. Run the Flask Server
 Start the application by running:
 ```bash
 python app.py
 ```
 
-### 5. Open the Application
+### 6. Open the Application
 Open your web browser and navigate to:
 (on PC)
 ```bash
@@ -75,11 +78,11 @@ ipconfig
 ```
 Look for IPv4 Address
 
-### 6. RUN DESKTOP DETECTION (no browser needed)
+### 7. RUN DESKTOP DETECTION (no browser needed)
 ```bash
 python hand_detection_tracking.py --model models/arsl_cnn.pth
 ```
-### 7. STOP ANY RUNNING SCRIPT
+### 8. STOP ANY RUNNING SCRIPT
    Press Ctrl+C in the terminal
    
 ## Contributors
