@@ -20,6 +20,12 @@ This project was developed to help bridge the communication gap for the **deaf a
 - **RGB Arabic Alphabets Sign Language Dataset**
 - **Arabic Alphabets Sign Language Dataset (ArASL)**
 
+## Tested on:
+* Python      3.11.6
+* GPU         NVIDIA GeForce RTX 3060
+* CUDA Driver 13.2
+* OS          Windows 10/11
+
 ## Screenshots
 
 ### System Interface
@@ -27,11 +33,12 @@ This project was developed to help bridge the communication gap for the **deaf a
 
 ![ArSLDS Interface](image_c424b6.jpg)
 
-## How to Run Locally
-
-### 1. Clone the Repository
+## SETUP & RUN GUIDE
+FIRST TIME SETUP
+### 1. Open Command Prompt and run:
 ```bash
-git clone https://github.com/Hamad-L/Arabic-Sign-Language-Detection.git
+ cd C:\Users\Windows 11\Desktop\Arabic-Sign-Language-Detection-main
+py -3.11 -m venv venv
 ```
 
 ### 2. Activate the Virtual Environment
@@ -40,10 +47,10 @@ If you are using a virtual environment, activate it with:
 venv\Scripts\activate
 ```
 
-### 3. Install Dependencies
-Install the required Python packages using:
+### 3. TRAIN THE MODEL (only needs to be done once) --has been done
+The best model is saved automatically to: models/arsl_cnn.pth
 ```bash
-pip install -r requirements.txt
+python train.py --data_dir dataset --epochs 50
 ```
 
 ### 4. Run the Flask Server
@@ -54,10 +61,27 @@ python app.py
 
 ### 5. Open the Application
 Open your web browser and navigate to:
+(on PC)
 ```bash
 http://localhost:5000/
 ```
+(on phone, same WiFi)
+```bash
+http://<personal-local-ip>:5000          
+```
+To find your local IP on pc run:
+```bash
+ipconfig
+```
+Look for IPv4 Address
 
+### 6. RUN DESKTOP DETECTION (no browser needed)
+```bash
+python hand_detection_tracking.py --model models/arsl_cnn.pth
+```
+### 7. STOP ANY RUNNING SCRIPT
+   Press Ctrl+C in the terminal
+   
 ## Contributors
 * Hamad Lafi Alharbi 
 * Osama Nashi Aldhafeeri 
